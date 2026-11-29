@@ -54,6 +54,9 @@ main .wrap { padding-block: 4px 30px; }
 .el.deja { opacity: .62; }
 .el.deja .vig { filter: grayscale(.5); }
 .sep-vu { grid-column: 1 / -1; margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--faint); font-size: .66rem; text-transform: uppercase; letter-spacing: 1px; color: var(--grey); }
+.departs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .9rem; padding: 6px 0 4px; }
+.departs span { white-space: nowrap; }
+.departs i { color: var(--grey); font-size: .8rem; }
 .vide { margin: 8px 0 10px; font-style: italic; color: var(--grey); }
 .plus { margin: 4px 0 10px; }
 .plus button { font-style: italic; border-bottom: .15em dotted var(--ink); }
@@ -138,6 +141,9 @@ function section(cat, liste) {
   const placeVus = tout ? vus.length : Math.max(MONTRER - voirNeufs.length, neufs.length ? 0 : 3);
   const voirVus = vus.slice(0, placeVus);
   const reste = liste.length - voirNeufs.length - voirVus.length;
+  const dep = cat.id === "tv" ? DEPARTS.slice(0, 12) : [];
+  const blocDep = dep.length ? `<p class="sep-vu">Partis récemment des plateformes</p><p class="departs">${dep.map(d =>
+    `<span${d.date_depart > (reference || "").slice(0, 10) ? "" : ' style="opacity:.6"'}>${esc(d.titre || "Titre inconnu")} <i>${esc(d.plateforme)}, ${esc(new Date(d.date_depart + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }))}</i></span>`).join("")}</p>` : "";
   const lien = `<a href="${esc(cat.site)}">${esc(cat.site.replace("https://", ""))} →</a>`;
   return `<section class="cat">
     <div class="cat-h"><h2><span class="trait" style="background:${esc(cat.couleur || "var(--ink)")}"></span>${esc(cat.nom)}<span class="n">${neufs.length ? neufs.length + " nouveau" + (neufs.length > 1 ? "x" : "") : ""}</span></h2>${lien}</div>
@@ -146,12 +152,13 @@ function section(cat, liste) {
       ${voirNeufs.map(x => carte(x, cat)).join("")}
       ${neufs.length && voirVus.length ? `<p class="sep-vu">Déjà vu cette semaine</p>` : ""}
       ${voirVus.map(x => carte(x, cat)).join("")}
+      ${blocDep}
     </div>`}
     ${reste > 0 ? `<p class="plus"><button data-cat="${esc(cat.id)}">Voir les ${reste} autres de la semaine</button></p>` : ""}
   </section>`;
 }
 
-let CATS = [], DONNEES = {};
+let CATS = [], DONNEES = {}, DEPARTS = [];
 function rendu() {
   $("depuis").innerHTML = libDepuis();
   const total = Object.values(DONNEES).reduce((s, l) => s + (l ? l.filter(neuf).length : 0), 0);
@@ -172,6 +179,8 @@ $("vu").addEventListener("click", () => {
 fetch(INDEX, { cache: "no-cache" }).then(r => r.json()).then(idx => {
   CATS = (idx.categories || []).filter(c => c.nouveautes);
   rendu();
+  const tv = CATS.find(c => c.id === "tv");
+  if (tv && tv.departs) fetch(tv.departs, { cache: "no-cache" }).then(r => r.json()).then(d => { DEPARTS = d.departs || []; rendu(); }).catch(() => {});
   for (const c of CATS) nouveautes(c).then(l => { DONNEES[c.id] = l; rendu(); }).catch(() => { DONNEES[c.id] = null; rendu(); });
 }).catch(() => { $("depuis").textContent = "Impossible de joindre api.zimb.app pour l'instant."; });
 </script>
