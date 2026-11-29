@@ -122,12 +122,17 @@ async function nouveautes(cat) {
 }
 
 const neuf = x => x.ajoute_le > depuis();
+// Même règle que fiches.slug() côté Python : « tv:movie-123 » → « movie-123 ».
+const slug = id => (String(id).includes(":") ? String(id).split(":").slice(1).join(":") : String(id))
+  .replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^[-.]+|[-.]+$/g, "") || "element";
+const fiche = (e, cat) => e.page || (cat.fiche && e.id ? cat.fiche.replace("<slug>", slug(e.id)) : null);
 function carte(x, cat) {
   const e = x.element, affiche = ["film", "serie"].includes(e.type);
   const vig = e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy">` : esc((e.titre || "?")[0]);
   const nc = e.dispo_nc === true && cat.id !== "cine" ? ` · <span class="ok">dispo NC</span>` : "";
   const tags = (e.etiquettes || []).slice(0, 2).map(esc).join(" · ");
-  return `<a class="el${neuf(x) ? "" : " deja"}" href="${esc(e.page || e.url || cat.site)}"${e.page ? "" : ' target="_blank" rel="noopener"'}>
+  const f = fiche(e, cat);
+  return `<a class="el${neuf(x) ? "" : " deja"}" href="${esc(f || e.url || cat.site)}"${f ? "" : ' target="_blank" rel="noopener"'}>
     <span class="vig${affiche ? " affiche" : ""}">${vig}</span>
     <span><span class="t">${esc(e.titre)}</span><span class="s" style="display:block">${esc(e.sous_titre || "")}</span>
     <span class="q" style="display:block">${esc(quand(x.ajoute_le))}${tags ? " · " + tags : ""}${nc}</span></span></a>`;
