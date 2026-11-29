@@ -127,7 +127,7 @@ function carte(x, cat) {
   const vig = e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy">` : esc((e.titre || "?")[0]);
   const nc = e.dispo_nc === true && cat.id !== "cine" ? ` · <span class="ok">dispo NC</span>` : "";
   const tags = (e.etiquettes || []).slice(0, 2).map(esc).join(" · ");
-  return `<a class="el${neuf(x) ? "" : " deja"}" href="${esc(e.url || cat.site)}" target="_blank" rel="noopener">
+  return `<a class="el${neuf(x) ? "" : " deja"}" href="${esc(e.page || e.url || cat.site)}"${e.page ? "" : ' target="_blank" rel="noopener"'}>
     <span class="vig${affiche ? " affiche" : ""}">${vig}</span>
     <span><span class="t">${esc(e.titre)}</span><span class="s" style="display:block">${esc(e.sous_titre || "")}</span>
     <span class="q" style="display:block">${esc(quand(x.ajoute_le))}${tags ? " · " + tags : ""}${nc}</span></span></a>`;
