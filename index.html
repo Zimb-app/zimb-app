@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zimb</title>
+<meta name="description" content="Quoi de neuf en Nouvelle-Calédonie depuis votre dernière visite : streaming, jeux, cinéma, actualités.">
+<meta name="theme-color" content="#FFFCF0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#100F0F" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23100F0F'/%3E%3Ctext x='8' y='12' font-size='10' text-anchor='middle' fill='%23FFFCF0' font-family='serif'%3EZ%3C/text%3E%3C/svg%3E">
+<style>
+/* Même esprit que tv, play et cine.zimb.app, sans police à télécharger. */
+:root { --paper: #FFFCF0; --ink: #100F0F; --grey: #6F6E69; --faint: #E6E4D9; --red: #AF3029; --green: #66800B;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #100F0F; --ink: #E6E4D9; --grey: #9F9D96; --faint: #343331; --red: #D14D41; --green: #879A39; color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #100F0F; --ink: #E6E4D9; --grey: #9F9D96; --faint: #343331; --red: #D14D41; --green: #879A39; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.4 var(--serif); }
+.wrap { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+.caps { text-transform: uppercase; letter-spacing: 1px; font-size: .7rem; }
+
+header .wrap { padding-block: 20px 0; }
+.kicker { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--ink); padding-bottom: 5px; margin-bottom: 10px; color: var(--grey); }
+h1 { margin: 0; font-weight: 400; text-transform: uppercase; line-height: .9; font-size: clamp(3rem, 1.6rem + 6vw, 6rem); letter-spacing: -.02em; }
+.depuis { margin: 10px 0 0; padding-bottom: 12px; border-bottom: 2px solid var(--ink); display: flex; justify-content: space-between; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; }
+.depuis p { margin: 0; font-style: italic; color: var(--grey); }
+.depuis b { font-style: normal; font-weight: 400; color: var(--ink); }
+.vu { font-size: .72rem; text-transform: uppercase; letter-spacing: 1px; border: 1px solid var(--ink); padding: 6px 12px 5px; min-height: 36px; }
+.vu:hover { background: var(--ink); color: var(--paper); }
+
+main .wrap { padding-block: 4px 30px; }
+.cat { padding: 18px 0 6px; border-bottom: 2px solid var(--ink); }
+.cat-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cat-h h2 { margin: 0; font-weight: 400; font-size: 1.7rem; text-transform: uppercase; letter-spacing: -.01em; }
+.cat-h h2 .n { font-family: var(--mono); font-size: .9rem; letter-spacing: 0; margin-left: 8px; color: var(--grey); vertical-align: middle; }
+.cat-h a { font-size: .72rem; text-transform: uppercase; letter-spacing: 1px; text-decoration: none; border-bottom: 1px solid var(--faint); white-space: nowrap; }
+.cat-h a:hover { border-bottom-color: var(--ink); }
+.trait { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 10px; }
+.liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin-top: 8px; }
+.el { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 12px; padding: 10px 0; border-top: 1px solid var(--faint); text-decoration: none; min-width: 0; }
+.el:hover .t { text-decoration: underline 1px; text-underline-offset: 3px; }
+.vig { width: 52px; height: 52px; background: var(--faint); overflow: hidden; display: grid; place-items: center; color: var(--grey); font-size: 1.2rem; text-transform: uppercase; }
+.vig img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vig.affiche { height: 78px; }
+.t { font-size: 1.08rem; line-height: 1.15; overflow-wrap: anywhere; }
+.s { font-size: .86rem; color: var(--grey); font-style: italic; margin-top: 2px; }
+.q { font-size: .66rem; text-transform: uppercase; letter-spacing: .8px; color: var(--grey); margin-top: 4px; }
+.q .ok { color: var(--green); }
+.vide { margin: 8px 0 10px; font-style: italic; color: var(--grey); }
+.plus { margin: 4px 0 10px; }
+.plus button { font-style: italic; border-bottom: .15em dotted var(--ink); }
+footer .wrap { padding-block: 14px 30px; color: var(--grey); font-size: .9rem; display: grid; gap: 6px; }
+footer p { margin: 0; }
+.sites { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+@media (max-width: 640px) { .liste { grid-template-columns: 1fr; } .cat-h h2 { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="kicker caps"><span>Nouvelle-Calédonie</span><span>Streaming · Jeux · Ciné · Actus</span></div>
+  <h1>Zimb</h1>
+  <div class="depuis"><p id="depuis">Chargement…</p><button class="vu" id="vu">Tout marquer comme vu</button></div>
+</div></header>
+<main><div class="wrap" id="cats"></div></main>
+<footer><div class="wrap">
+  <p>Les nouveautés de chaque site depuis votre dernière visite, retenue sur cet appareil. Disponibilités vérifiées depuis la Nouvelle-Calédonie quand c'est indiqué.</p>
+  <p class="sites"><a href="https://tv.zimb.app">tv.zimb.app</a><a href="https://play.zimb.app">play.zimb.app</a><a href="https://cine.zimb.app">cine.zimb.app</a><a href="https://news.zimb.app">news.zimb.app</a><a href="https://api.zimb.app/v1/index.json">API</a></p>
+</div></footer>
+<noscript><p class="wrap">Cette page a besoin de JavaScript pour afficher les nouveautés.</p></noscript>
+<script>
+const INDEX = "https://api.zimb.app/v1/index.json";
+const MONTRER = 6;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const lire = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const ecrire = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+// Dernière visite : figée pour toute la session (un rechargement ne fait pas disparaître les nouveautés),
+// puis la visite d'aujourd'hui devient la référence de la prochaine fois.
+let reference = null;
+try { reference = sessionStorage.getItem("zimb-reference"); } catch (e) {}
+if (reference === null) {
+  reference = lire("zimb-visite") || "";
+  try { sessionStorage.setItem("zimb-reference", reference); } catch (e) {}
+}
+ecrire("zimb-visite", new Date().toISOString());
+const SEMAINE = new Date(Date.now() - 7 * 864e5).toISOString();
+const depuis = () => reference || SEMAINE;
+
+function quand(iso) {
+  const d = new Date(iso), h = (Date.now() - d) / 36e5;
+  if (h < 1) return "à l'instant";
+  if (h < 24) return `il y a ${Math.round(h)} h`;
+  return d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "Pacific/Noumea" });
+}
+function libDepuis() {
+  if (!reference) return "Première visite : les nouveautés de la semaine";
+  const d = new Date(reference);
+  return `Depuis votre dernière visite, <b>${d.toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Pacific/Noumea" })}</b>`;
+}
+
+async function nouveautes(cat) {
+  if (cat.id === "news") {  // données vivantes : les 50 dernières histoires, celles apparues depuis la référence, les plus suivies d'abord
+    const d = await fetch(cat.catalogue).then(r => r.json());
+    return (d.elements || []).filter(e => (e.details?.premiere_vue || "") > depuis())
+      .sort((a, b) => (b.details?.nb_sources || 0) - (a.details?.nb_sources || 0))
+      .map(e => ({ ajoute_le: e.details?.premiere_vue || e.date, element: e }));
+  }
+  const d = await fetch(cat.nouveautes, { cache: "no-cache" }).then(r => r.json());
+  return (d.elements || []).filter(x => x.ajoute_le > depuis());
+}
+
+function carte(x, cat) {
+  const e = x.element, affiche = ["film", "serie"].includes(e.type);
+  const vig = e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy">` : esc((e.titre || "?")[0]);
+  const nc = e.dispo_nc === true && cat.id !== "cine" ? ` · <span class="ok">dispo NC</span>` : "";
+  const tags = (e.etiquettes || []).slice(0, 2).map(esc).join(" · ");
+  return `<a class="el" href="${esc(e.url || cat.site)}" target="_blank" rel="noopener">
+    <span class="vig${affiche ? " affiche" : ""}">${vig}</span>
+    <span><span class="t">${esc(e.titre)}</span><span class="s" style="display:block">${esc(e.sous_titre || "")}</span>
+    <span class="q" style="display:block">${esc(quand(x.ajoute_le))}${tags ? " · " + tags : ""}${nc}</span></span></a>`;
+}
+
+const ouverts = new Set();
+function section(cat, liste) {
+  const n = liste.length, voir = ouverts.has(cat.id) ? liste : liste.slice(0, MONTRER);
+  return `<section class="cat" style="--c:${cat.couleur_encre || "var(--ink)"}">
+    <div class="cat-h"><h2><span class="trait" style="background:${esc(cat.couleur || "var(--ink)")}"></span>${esc(cat.nom)}<span class="n">${n}</span></h2>
+    <a href="${esc(cat.site)}">${esc(cat.site.replace("https://", ""))} →</a></div>
+    ${n ? `<div class="liste">${voir.map(x => carte(x, cat)).join("")}</div>` : `<p class="vide">Rien de neuf ${reference ? "depuis votre dernière visite" : "cette semaine"}.</p>`}
+    ${n > voir.length ? `<p class="plus"><button data-cat="${esc(cat.id)}">Voir les ${n - voir.length} autres</button></p>` : ""}
+  </section>`;
+}
+
+let CATS = [], DONNEES = {};
+function rendu() {
+  $("depuis").innerHTML = libDepuis();
+  const total = Object.values(DONNEES).reduce((s, l) => s + (l ? l.length : 0), 0);
+  document.title = total ? `(${total}) Zimb` : "Zimb";
+  $("cats").innerHTML = CATS.map(c => DONNEES[c.id] === undefined
+    ? `<section class="cat"><div class="cat-h"><h2>${esc(c.nom)}</h2></div><p class="vide">Chargement…</p></section>`
+    : DONNEES[c.id] === null ? `<section class="cat"><div class="cat-h"><h2>${esc(c.nom)}</h2><a href="${esc(c.site)}">${esc(c.site.replace("https://", ""))} →</a></div><p class="vide">Indisponible pour l'instant.</p></section>`
+    : section(c, DONNEES[c.id])).join("");
+}
+$("cats").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (b) { ouverts.add(b.dataset.cat); rendu(); } });
+$("vu").addEventListener("click", () => {
+  reference = new Date().toISOString();
+  try { sessionStorage.setItem("zimb-reference", reference); } catch (e) {}
+  ecrire("zimb-visite", reference);
+  for (const k in DONNEES) DONNEES[k] = [];
+  rendu();
+});
+
+fetch(INDEX, { cache: "no-cache" }).then(r => r.json()).then(idx => {
+  CATS = (idx.categories || []).filter(c => c.nouveautes);
+  rendu();
+  for (const c of CATS) nouveautes(c).then(l => { DONNEES[c.id] = l; rendu(); }).catch(() => { DONNEES[c.id] = null; rendu(); });
+}).catch(() => { $("depuis").textContent = "Impossible de joindre api.zimb.app pour l'instant."; });
+</script>
+</body>
+</html>
