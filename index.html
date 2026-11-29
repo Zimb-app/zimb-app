@@ -51,6 +51,9 @@ main .wrap { padding-block: 4px 30px; }
 .s { font-size: .86rem; color: var(--grey); font-style: italic; margin-top: 2px; }
 .q { font-size: .66rem; text-transform: uppercase; letter-spacing: .8px; color: var(--grey); margin-top: 4px; }
 .q .ok { color: var(--green); }
+.el.deja { opacity: .62; }
+.el.deja .vig { filter: grayscale(.5); }
+.sep-vu { grid-column: 1 / -1; margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--faint); font-size: .66rem; text-transform: uppercase; letter-spacing: 1px; color: var(--grey); }
 .vide { margin: 8px 0 10px; font-style: italic; color: var(--grey); }
 .plus { margin: 4px 0 10px; }
 .plus button { font-style: italic; border-bottom: .15em dotted var(--ink); }
@@ -64,7 +67,7 @@ footer p { margin: 0; }
 <header><div class="wrap">
   <div class="kicker caps"><span>Nouvelle-Calédonie</span><span>Streaming · Jeux · Ciné · Actus</span></div>
   <h1>Zimb</h1>
-  <div class="depuis"><p id="depuis">Chargement…</p><button class="vu" id="vu">Tout marquer comme vu</button></div>
+  <div class="depuis"><p id="depuis">Chargement…</p><button class="vu" id="vu">Marquer comme vu</button></div>
 </div></header>
 <main><div class="wrap" id="cats"></div></main>
 <footer><div class="wrap">
@@ -107,20 +110,21 @@ function libDepuis() {
 async function nouveautes(cat) {
   if (cat.id === "news") {  // données vivantes : les 50 dernières histoires, celles apparues depuis la référence, les plus suivies d'abord
     const d = await fetch(cat.catalogue).then(r => r.json());
-    return (d.elements || []).filter(e => (e.details?.premiere_vue || "") > depuis())
+    return (d.elements || []).filter(e => (e.details?.premiere_vue || "") > SEMAINE)
       .sort((a, b) => (b.details?.nb_sources || 0) - (a.details?.nb_sources || 0))
       .map(e => ({ ajoute_le: e.details?.premiere_vue || e.date, element: e }));
   }
   const d = await fetch(cat.nouveautes, { cache: "no-cache" }).then(r => r.json());
-  return (d.elements || []).filter(x => x.ajoute_le > depuis());
+  return (d.elements || []).filter(x => x.ajoute_le > SEMAINE);
 }
 
+const neuf = x => x.ajoute_le > depuis();
 function carte(x, cat) {
   const e = x.element, affiche = ["film", "serie"].includes(e.type);
   const vig = e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy">` : esc((e.titre || "?")[0]);
   const nc = e.dispo_nc === true && cat.id !== "cine" ? ` · <span class="ok">dispo NC</span>` : "";
   const tags = (e.etiquettes || []).slice(0, 2).map(esc).join(" · ");
-  return `<a class="el" href="${esc(e.url || cat.site)}" target="_blank" rel="noopener">
+  return `<a class="el${neuf(x) ? "" : " deja"}" href="${esc(e.url || cat.site)}" target="_blank" rel="noopener">
     <span class="vig${affiche ? " affiche" : ""}">${vig}</span>
     <span><span class="t">${esc(e.titre)}</span><span class="s" style="display:block">${esc(e.sous_titre || "")}</span>
     <span class="q" style="display:block">${esc(quand(x.ajoute_le))}${tags ? " · " + tags : ""}${nc}</span></span></a>`;
@@ -128,19 +132,29 @@ function carte(x, cat) {
 
 const ouverts = new Set();
 function section(cat, liste) {
-  const n = liste.length, voir = ouverts.has(cat.id) ? liste : liste.slice(0, MONTRER);
-  return `<section class="cat" style="--c:${cat.couleur_encre || "var(--ink)"}">
-    <div class="cat-h"><h2><span class="trait" style="background:${esc(cat.couleur || "var(--ink)")}"></span>${esc(cat.nom)}<span class="n">${n}</span></h2>
-    <a href="${esc(cat.site)}">${esc(cat.site.replace("https://", ""))} →</a></div>
-    ${n ? `<div class="liste">${voir.map(x => carte(x, cat)).join("")}</div>` : `<p class="vide">Rien de neuf ${reference ? "depuis votre dernière visite" : "cette semaine"}.</p>`}
-    ${n > voir.length ? `<p class="plus"><button data-cat="${esc(cat.id)}">Voir les ${n - voir.length} autres</button></p>` : ""}
+  const neufs = liste.filter(neuf), vus = liste.filter(x => !neuf(x));
+  const tout = ouverts.has(cat.id);
+  const voirNeufs = tout ? neufs : neufs.slice(0, MONTRER);
+  const placeVus = tout ? vus.length : Math.max(MONTRER - voirNeufs.length, neufs.length ? 0 : 3);
+  const voirVus = vus.slice(0, placeVus);
+  const reste = liste.length - voirNeufs.length - voirVus.length;
+  const lien = `<a href="${esc(cat.site)}">${esc(cat.site.replace("https://", ""))} →</a>`;
+  return `<section class="cat">
+    <div class="cat-h"><h2><span class="trait" style="background:${esc(cat.couleur || "var(--ink)")}"></span>${esc(cat.nom)}<span class="n">${neufs.length ? neufs.length + " nouveau" + (neufs.length > 1 ? "x" : "") : ""}</span></h2>${lien}</div>
+    ${!liste.length ? `<p class="vide">Rien cette semaine.</p>` : `<div class="liste">
+      ${!neufs.length ? `<p class="sep-vu" style="border:0;padding-top:0;margin-top:2px">Rien de neuf ${reference ? "depuis votre dernière visite" : ""} · déjà vu cette semaine</p>` : ""}
+      ${voirNeufs.map(x => carte(x, cat)).join("")}
+      ${neufs.length && voirVus.length ? `<p class="sep-vu">Déjà vu cette semaine</p>` : ""}
+      ${voirVus.map(x => carte(x, cat)).join("")}
+    </div>`}
+    ${reste > 0 ? `<p class="plus"><button data-cat="${esc(cat.id)}">Voir les ${reste} autres de la semaine</button></p>` : ""}
   </section>`;
 }
 
 let CATS = [], DONNEES = {};
 function rendu() {
   $("depuis").innerHTML = libDepuis();
-  const total = Object.values(DONNEES).reduce((s, l) => s + (l ? l.length : 0), 0);
+  const total = Object.values(DONNEES).reduce((s, l) => s + (l ? l.filter(neuf).length : 0), 0);
   document.title = total ? `(${total}) Zimb` : "Zimb";
   $("cats").innerHTML = CATS.map(c => DONNEES[c.id] === undefined
     ? `<section class="cat"><div class="cat-h"><h2>${esc(c.nom)}</h2></div><p class="vide">Chargement…</p></section>`
@@ -152,7 +166,6 @@ $("vu").addEventListener("click", () => {
   reference = new Date().toISOString();
   try { sessionStorage.setItem("zimb-reference", reference); } catch (e) {}
   ecrire("zimb-visite", reference);
-  for (const k in DONNEES) DONNEES[k] = [];
   rendu();
 });
 
