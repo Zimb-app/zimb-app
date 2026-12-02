@@ -7,78 +7,77 @@
 <meta name="description" content="Quoi de neuf en Nouvelle-Calédonie depuis votre dernière visite : streaming, jeux, cinéma, actualités.">
 <meta name="theme-color" content="#FFFCF0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100F0F" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23100F0F'/%3E%3Ctext x='8' y='12' font-size='10' text-anchor='middle' fill='%23FFFCF0' font-family='serif'%3EZ%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="https://api.zimb.app/design/logo-icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://api.zimb.app/design/zimb.css">
 <style>
-/* Même esprit que tv, play et cine.zimb.app, sans police à télécharger. */
-:root { --paper: #FFFCF0; --ink: #100F0F; --grey: #6F6E69; --faint: #E6E4D9; --red: #AF3029; --green: #66800B;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #100F0F; --ink: #E6E4D9; --grey: #9F9D96; --faint: #343331; --red: #D14D41; --green: #879A39; color-scheme: dark; } }
-:root[data-theme="dark"] { --paper: #100F0F; --ink: #E6E4D9; --grey: #9F9D96; --faint: #343331; --red: #D14D41; --green: #879A39; color-scheme: dark; }
+/* Propre au hub : tout le reste (jetons, polices, bandeau, rubrique, éléments) vient de zimb.css. */
 * { box-sizing: border-box; }
-html { background: var(--paper); -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.4 var(--serif); }
-.wrap { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-:focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
-.caps { text-transform: uppercase; letter-spacing: 1px; font-size: .7rem; }
+.cache { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-header .wrap { padding-block: 20px 0; }
-.kicker { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--ink); padding-bottom: 5px; margin-bottom: 10px; color: var(--grey); }
-h1 { margin: 0; font-weight: 400; text-transform: uppercase; line-height: .9; font-size: clamp(3rem, 1.6rem + 6vw, 6rem); letter-spacing: -.02em; }
-.depuis { margin: 10px 0 0; padding-bottom: 12px; border-bottom: 2px solid var(--ink); display: flex; justify-content: space-between; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; }
-.depuis p { margin: 0; font-style: italic; color: var(--grey); }
-.depuis b { font-style: normal; font-weight: 400; color: var(--ink); }
-.vu { font-size: .72rem; text-transform: uppercase; letter-spacing: 1px; border: 1px solid var(--ink); padding: 6px 12px 5px; min-height: 36px; }
-.vu:hover { background: var(--ink); color: var(--paper); }
+/* Couleur de rubrique : lue dans v1/index.json (couleur, couleur_sombre), posée en variables sur la section. */
+.rub { --cat: var(--cat-clair, var(--encre)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rub { --cat: var(--cat-sombre, var(--cat-clair, var(--encre))); } }
+:root[data-theme="dark"] .rub { --cat: var(--cat-sombre, var(--cat-clair, var(--encre))); }
 
-main .wrap { padding-block: 4px 30px; }
-.cat { padding: 18px 0 6px; border-bottom: 2px solid var(--ink); }
-.cat-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.cat-h h2 { margin: 0; font-weight: 400; font-size: 1.7rem; text-transform: uppercase; letter-spacing: -.01em; }
-.cat-h h2 .n { font-family: var(--mono); font-size: .9rem; letter-spacing: 0; margin-left: 8px; color: var(--grey); vertical-align: middle; }
-.cat-h a { font-size: .72rem; text-transform: uppercase; letter-spacing: 1px; text-decoration: none; border-bottom: 1px solid var(--faint); white-space: nowrap; }
-.cat-h a:hover { border-bottom-color: var(--ink); }
-.trait { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 10px; }
+/* Ligne « depuis votre dernière visite » */
+.depuis { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; padding: 12px 0; border-bottom: 2px solid var(--encre); }
+.depuis p { margin: 0; font-style: italic; color: var(--gris); text-wrap: pretty; }
+.depuis b { font-style: normal; font-weight: 400; color: var(--encre); }
+
+main { padding-bottom: 8px; }
+.z-rubrique-tete .z-action { flex: none; }
+.z-compteur:empty { display: none; }
+.z-compteur { white-space: nowrap; }
 .liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin-top: 8px; }
-.el { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 12px; padding: 10px 0; border-top: 1px solid var(--faint); text-decoration: none; min-width: 0; }
-.el:hover .t { text-decoration: underline 1px; text-underline-offset: 3px; }
-.vig { width: 52px; height: 52px; background: var(--faint); overflow: hidden; display: grid; place-items: center; color: var(--grey); font-size: 1.2rem; text-transform: uppercase; }
-.vig img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.vig.affiche { height: 78px; }
-.t { font-size: 1.08rem; line-height: 1.15; overflow-wrap: anywhere; }
-.s { font-size: .86rem; color: var(--grey); font-style: italic; margin-top: 2px; }
-.q { font-size: .66rem; text-transform: uppercase; letter-spacing: .8px; color: var(--grey); margin-top: 4px; }
-.q .ok { color: var(--green); }
-.el.deja { opacity: .62; }
-.el.deja .vig { filter: grayscale(.5); }
-.sep-vu { grid-column: 1 / -1; margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--faint); font-size: .66rem; text-transform: uppercase; letter-spacing: 1px; color: var(--grey); }
-.departs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .9rem; padding: 6px 0 4px; }
+.z-el > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.z-el .z-meta:empty { display: none; }
+/* Nouveau : ligne Label en encre ; déjà vu : gris note (zimb.css, .z-el.deja .z-label). */
+.z-el .ligne { color: var(--encre); margin-top: 2px; }
+.ligne .z-puce::before { display: none; }
+.ligne .z-puce { display: inline; }
+/* Vignette sans image : l'initiale du titre, en gris note sur le fond de vignette. */
+.z-vignette.initiale { display: grid; place-items: center; color: var(--encre); font-size: 1.2rem; text-transform: uppercase; }
+.liste .z-separateur-vu { grid-column: 1 / -1; }
+.liste .z-separateur-vu.seul { border-top: 0; padding-top: 0; margin-top: 2px; }
+
+/* Départs récents (streaming) : les anciens passent au gris note, jamais à l'opacité. */
+.departs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 6px 0 4px; font-size: var(--t-meta); }
 .departs span { white-space: nowrap; }
-.departs i { color: var(--grey); font-size: .8rem; }
-.vide { margin: 8px 0 10px; font-style: italic; color: var(--grey); }
-.plus { margin: 4px 0 10px; }
-.plus button { font-style: italic; border-bottom: .15em dotted var(--ink); }
-footer .wrap { padding-block: 14px 30px; color: var(--grey); font-size: .9rem; display: grid; gap: 6px; }
-footer p { margin: 0; }
-.sites { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-@media (max-width: 640px) { .liste { grid-template-columns: 1fr; } .cat-h h2 { font-size: 1.4rem; } }
+.departs i { color: var(--gris); }
+.departs .ancien { color: var(--gris); }
+
+.vide { margin: 8px 0 10px; }
+.plus { margin: 2px 0 6px; }
+button.z-action { border: 0; padding: 0; font-family: inherit; cursor: pointer; text-align: start; }
+
+.z-pied .sites { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.z-pied .sites a { display: inline-flex; align-items: center; justify-content: center; min-height: var(--cible); min-width: var(--cible); }
+.z-pied .logo-tmdb { display: inline-flex; align-items: center; min-height: var(--cible); margin-right: 8px; vertical-align: middle; }
+.tmdb { height: 12px; width: auto; display: block; }
+
+@media (max-width: 640px) {
+  .liste { grid-template-columns: 1fr; }
+  /* Le compteur prend sa propre ligne sous le titre, aligné sur le texte après le trait. */
+  .z-rubrique-tete .z-compteur { display: block; margin: 4px 0 0 28px; }
+}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <div class="kicker caps"><span>Nouvelle-Calédonie</span><span>Streaming · Jeux · Ciné · Actus</span></div>
-  <h1>Zimb</h1>
-  <div class="depuis"><p id="depuis">Chargement…</p><button class="vu" id="vu">Marquer comme vu</button></div>
-</div></header>
-<main><div class="wrap" id="cats"></div></main>
-<footer><div class="wrap">
+<header class="z-mesure">
+  <nav class="z-bandeau" aria-label="Sites zimb">
+    <a class="z-logo" href="https://zimb.app/" aria-label="zimb., accueil" aria-current="page"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 -1500 5369 1520"><path fill="currentColor" d="M117 0V-201L638 -838V-845H134V-1118H1054V-897L571 -280V-273H1073V0Z M1223.08 0V-1118H1572.08V0ZM1397.08 -1249Q1323.08 -1249 1270.08 -1298.5Q1217.08 -1348 1217.08 -1417Q1217.08 -1487 1270.08 -1536.0Q1323.08 -1585 1397.08 -1585Q1472.08 -1585 1525.08 -1536.5Q1578.08 -1488 1578.08 -1417Q1578.08 -1347 1525.08 -1298.0Q1472.08 -1249 1397.08 -1249Z M1721.1599999999999 0V-1118H2042.1599999999999L2062.16 -828H2038.1599999999999Q2064.16 -937 2115.66 -1004.0Q2167.16 -1071 2235.66 -1102.0Q2304.16 -1133 2380.16 -1133Q2500.16 -1133 2573.66 -1056.0Q2647.16 -979 2687.16 -804H2648.16Q2675.16 -921 2733.16 -994.0Q2791.16 -1067 2869.16 -1100.0Q2947.16 -1133 3031.16 -1133Q3136.16 -1133 3216.66 -1087.5Q3297.16 -1042 3343.16 -957.5Q3389.16 -873 3389.16 -754V0H3041.16V-675Q3041.16 -760 2996.66 -804.0Q2952.16 -848 2883.16 -848Q2834.16 -848 2797.66 -826.0Q2761.16 -804 2742.16 -764.5Q2723.16 -725 2723.16 -671V0H2388.16V-680Q2388.16 -757 2345.16 -802.5Q2302.16 -848 2232.16 -848Q2184.16 -848 2147.66 -826.0Q2111.16 -804 2090.66 -763.5Q2070.16 -723 2070.16 -664V0Z M4209.24 16Q4124.24 16 4061.74 -12.5Q3999.24 -41 3958.24 -86.0Q3917.24 -131 3895.24 -181H3883.24V0H3538.24V-1490H3887.24V-926H3895.24Q3916.24 -977 3956.74 -1024.0Q3997.24 -1071 4059.74 -1101.5Q4122.24 -1132 4211.24 -1132Q4329.24 -1132 4430.74 -1070.5Q4532.24 -1009 4594.74 -881.5Q4657.24 -754 4657.24 -558Q4657.24 -368 4597.24 -240.5Q4537.24 -113 4435.24 -48.5Q4333.24 16 4209.24 16ZM4090.24 -256Q4157.24 -256 4203.74 -293.5Q4250.24 -331 4274.24 -399.5Q4298.24 -468 4298.24 -558Q4298.24 -649 4274.24 -716.5Q4250.24 -784 4204.24 -821.5Q4158.24 -859 4090.24 -859Q4023.24 -859 3976.24 -822.5Q3929.24 -786 3904.24 -718.5Q3879.24 -651 3879.24 -558Q3879.24 -467 3904.24 -399.0Q3929.24 -331 3976.74 -293.5Q4024.24 -256 4090.24 -256Z"/><path fill="#20B2AA" d="M5008.32 21Q4928.32 21 4873.82 -32.5Q4819.32 -86 4819.32 -165Q4819.32 -245 4873.82 -298.5Q4928.32 -352 5008.32 -352Q5088.32 -352 5142.82 -298.5Q5197.32 -245 5197.32 -165Q5197.32 -86 5142.82 -32.5Q5088.32 21 5008.32 21Z"/></svg></a>
+    <span class="z-sites"><a href="https://tv.zimb.app/" data-site="tv">Streaming</a><a href="https://play.zimb.app/" data-site="play">Jeux</a><a href="https://cine.zimb.app/" data-site="cine">Ciné</a><a href="https://news.zimb.app/" data-site="news">Actus</a></span>
+  </nav>
+  <h1 class="cache">Quoi de neuf en Nouvelle-Calédonie</h1>
+  <div class="depuis"><p id="depuis">Chargement…</p><button class="z-bouton" id="vu" type="button">Marquer comme vu</button></div>
+</header>
+<main class="z-mesure" id="cats"></main>
+<footer class="z-mesure"><div class="z-pied">
   <p>Les nouveautés de chaque site depuis votre dernière visite, retenue sur cet appareil. Disponibilités vérifiées depuis la Nouvelle-Calédonie quand c'est indiqué.</p>
-  <p><a href="https://www.themoviedb.org" target="_blank" rel="noopener"><img src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" height="12" style="height:12px;width:auto;vertical-align:middle;margin-right:8px"></a>Films et séries : TMDB. Ce site utilise TMDB et les API de TMDB, mais n'est ni approuvé, ni certifié, ni autrement validé par TMDB. Jeux : <a href="https://www.igdb.com" target="_blank" rel="noopener">IGDB.com</a>, Google Play, Steam, Epic Games Store.</p>
-  <p class="sites"><a href="https://tv.zimb.app">tv.zimb.app</a><a href="https://play.zimb.app">play.zimb.app</a><a href="https://cine.zimb.app">cine.zimb.app</a><a href="https://news.zimb.app">news.zimb.app</a><a href="https://api.zimb.app/v1/index.json">API</a></p>
+  <p><a class="logo-tmdb" href="https://www.themoviedb.org" target="_blank" rel="noopener"><img class="tmdb" src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" height="12"></a>Films et séries : TMDB. Ce site utilise TMDB et les API de TMDB, mais n'est ni approuvé, ni certifié, ni autrement validé par TMDB. Jeux : <a href="https://www.igdb.com" target="_blank" rel="noopener">IGDB.com</a>, Google Play, Steam, Epic Games Store.</p>
+  <p class="sites"><a href="https://tv.zimb.app" data-site="tv">tv.zimb.app</a><a href="https://play.zimb.app" data-site="play">play.zimb.app</a><a href="https://cine.zimb.app" data-site="cine">cine.zimb.app</a><a href="https://news.zimb.app" data-site="news">news.zimb.app</a><a href="https://api.zimb.app/v1/index.json">API</a></p>
 </div></footer>
-<noscript><p class="wrap">Cette page a besoin de JavaScript pour afficher les nouveautés.</p></noscript>
+<noscript><p class="z-mesure">Cette page a besoin de JavaScript pour afficher les nouveautés.</p></noscript>
 <script>
 const INDEX = "https://api.zimb.app/v1/index.json";
 const MONTRER = 6;
@@ -127,17 +126,31 @@ const neuf = x => x.ajoute_le > depuis();
 const slug = id => (String(id).includes(":") ? String(id).split(":").slice(1).join(":") : String(id))
   .replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^[-.]+|[-.]+$/g, "") || "element";
 const fiche = (e, cat) => e.page || (cat.fiche && e.id ? cat.fiche.replace("<slug>", slug(e.id)) : null);
+// Vignettes de 52 px : on demande une taille proche (TMDB w185, Google Play 156 px) au lieu de w342 ou 256 px.
+const petite = u => String(u)
+  .replace(/^(https:\/\/image\.tmdb\.org\/t\/p\/)w342\//, "$1w185/")
+  .replace(/^(https:\/\/play-lh\.googleusercontent\.com\/[^=]+)=w256-h256$/, "$1=w156-h156");
 function carte(x, cat) {
   const e = x.element, affiche = ["film", "serie"].includes(e.type);
-  const vig = e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy">` : esc((e.titre || "?")[0]);
-  const nc = e.dispo_nc === true && cat.id !== "cine" ? ` · <span class="ok">dispo NC</span>` : "";
+  const vig = e.image ? `<img src="${esc(petite(e.image))}" alt="" loading="lazy" decoding="async">` : esc((e.titre || "?")[0]);
+  const nc = e.dispo_nc === true && cat.id !== "cine" ? ` · <span class="z-puce dispo">Dispo NC</span>` : "";
   const tags = (e.etiquettes || []).slice(0, 2).map(esc).join(" · ");
   const f = fiche(e, cat);
-  return `<a class="el${neuf(x) ? "" : " deja"}" href="${esc(f || e.url || cat.site)}"${f ? "" : ' target="_blank" rel="noopener"'}>
-    <span class="vig${affiche ? " affiche" : ""}">${vig}</span>
-    <span><span class="t">${esc(e.titre)}</span><span class="s" style="display:block">${esc(e.sous_titre || "")}</span>
-    <span class="q" style="display:block">${esc(quand(x.ajoute_le))}${tags ? " · " + tags : ""}${nc}</span></span></a>`;
+  return `<a class="z-el${neuf(x) ? "" : " deja"}" href="${esc(f || e.url || cat.site)}"${f ? "" : ' target="_blank" rel="noopener"'}>
+    <span class="z-vignette${affiche ? " affiche" : ""}${e.image ? "" : " initiale"}">${vig}</span>
+    <span><span class="z-titre">${esc(e.titre)}</span><span class="z-meta">${esc(e.sous_titre || "")}</span>
+    <span class="z-label ligne">${esc(quand(x.ajoute_le))}${tags ? " · " + tags : ""}${nc}</span></span></a>`;
 }
+
+// Couleur de rubrique depuis l'index (claire et sombre), sans valeur en dur.
+const couleurs = cat => {
+  const v = [];
+  if (cat.couleur) v.push(`--cat-clair:${cat.couleur}`);
+  if (cat.couleur_sombre) v.push(`--cat-sombre:${cat.couleur_sombre}`);
+  return v.length ? ` style="${esc(v.join(";"))}"` : "";
+};
+const toutVoir = cat => `<a class="z-action" href="${esc(cat.site)}" aria-label="Tout voir : ${esc(cat.nom)}">Tout voir →</a>`;
+const tete = (cat, n, lien) => `<div class="z-rubrique-tete"><h2 class="z-rubrique-titre"><span class="z-trait"></span>${esc(cat.nom)}<span class="z-compteur">${n ? n + " nouveau" + (n > 1 ? "x" : "") : ""}</span></h2>${lien ? toutVoir(cat) : ""}</div>`;
 
 const ouverts = new Set();
 function section(cat, liste) {
@@ -148,19 +161,18 @@ function section(cat, liste) {
   const voirVus = vus.slice(0, placeVus);
   const reste = liste.length - voirNeufs.length - voirVus.length;
   const dep = cat.id === "tv" ? DEPARTS.slice(0, 12) : [];
-  const blocDep = dep.length ? `<p class="sep-vu">Partis récemment des plateformes</p><p class="departs">${dep.map(d =>
-    `<span${d.date_depart > (reference || "").slice(0, 10) ? "" : ' style="opacity:.6"'}>${esc(d.titre || "Titre inconnu")} <i>${esc(d.plateforme)}, ${esc(new Date(d.date_depart + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }))}</i></span>`).join("")}</p>` : "";
-  const lien = `<a href="${esc(cat.site)}">${esc(cat.site.replace("https://", ""))} →</a>`;
-  return `<section class="cat">
-    <div class="cat-h"><h2><span class="trait" style="background:${esc(cat.couleur || "var(--ink)")}"></span>${esc(cat.nom)}<span class="n">${neufs.length ? neufs.length + " nouveau" + (neufs.length > 1 ? "x" : "") : ""}</span></h2>${lien}</div>
-    ${!liste.length ? `<p class="vide">Rien cette semaine.</p>` : `<div class="liste">
-      ${!neufs.length ? `<p class="sep-vu" style="border:0;padding-top:0;margin-top:2px">Rien de neuf ${reference ? "depuis votre dernière visite" : ""} · déjà vu cette semaine</p>` : ""}
+  const blocDep = dep.length ? `<p class="z-separateur-vu">Partis récemment des plateformes</p><p class="departs">${dep.map(d =>
+    `<span${d.date_depart > (reference || "").slice(0, 10) ? "" : ' class="ancien"'}>${esc(d.titre || "Titre inconnu")} <i>${esc(d.plateforme)}, ${esc(new Date(d.date_depart + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }))}</i></span>`).join("")}</p>` : "";
+  return `<section class="z-rubrique rub"${couleurs(cat)}>
+    ${tete(cat, neufs.length, true)}
+    ${!liste.length ? `<p class="vide z-meta">Rien cette semaine.</p>` : `<div class="liste">
+      ${!neufs.length ? `<p class="z-separateur-vu seul">Rien de neuf ${reference ? "depuis votre dernière visite" : ""} · déjà vu cette semaine</p>` : ""}
       ${voirNeufs.map(x => carte(x, cat)).join("")}
-      ${neufs.length && voirVus.length ? `<p class="sep-vu">Déjà vu cette semaine</p>` : ""}
+      ${neufs.length && voirVus.length ? `<p class="z-separateur-vu">Déjà vu cette semaine</p>` : ""}
       ${voirVus.map(x => carte(x, cat)).join("")}
       ${blocDep}
     </div>`}
-    ${reste > 0 ? `<p class="plus"><button data-cat="${esc(cat.id)}">Voir les ${reste} autres de la semaine</button></p>` : ""}
+    ${reste > 0 ? `<p class="plus"><button class="z-action" type="button" data-ouvrir="${esc(cat.id)}">Voir les ${reste} autres de la semaine</button></p>` : ""}
   </section>`;
 }
 
@@ -170,11 +182,11 @@ function rendu() {
   const total = Object.values(DONNEES).reduce((s, l) => s + (l ? l.filter(neuf).length : 0), 0);
   document.title = total ? `(${total}) Zimb` : "Zimb";
   $("cats").innerHTML = CATS.map(c => DONNEES[c.id] === undefined
-    ? `<section class="cat"><div class="cat-h"><h2>${esc(c.nom)}</h2></div><p class="vide">Chargement…</p></section>`
-    : DONNEES[c.id] === null ? `<section class="cat"><div class="cat-h"><h2>${esc(c.nom)}</h2><a href="${esc(c.site)}">${esc(c.site.replace("https://", ""))} →</a></div><p class="vide">Indisponible pour l'instant.</p></section>`
+    ? `<section class="z-rubrique rub"${couleurs(c)}>${tete(c, 0, false)}<p class="vide z-meta">Chargement…</p></section>`
+    : DONNEES[c.id] === null ? `<section class="z-rubrique rub"${couleurs(c)}>${tete(c, 0, true)}<p class="vide z-meta">Indisponible pour l'instant.</p></section>`
     : section(c, DONNEES[c.id])).join("");
 }
-$("cats").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (b) { ouverts.add(b.dataset.cat); rendu(); } });
+$("cats").addEventListener("click", e => { const b = e.target.closest("[data-ouvrir]"); if (b) { ouverts.add(b.dataset.ouvrir); rendu(); } });
 $("vu").addEventListener("click", () => {
   reference = new Date().toISOString();
   try { sessionStorage.setItem("zimb-reference", reference); } catch (e) {}
@@ -184,6 +196,8 @@ $("vu").addEventListener("click", () => {
 
 fetch(INDEX, { cache: "no-cache" }).then(r => r.json()).then(idx => {
   CATS = (idx.categories || []).filter(c => c.nouveautes);
+  // Les liens vers les sites suivent l'index (même source que l'application).
+  for (const c of idx.categories || []) if (c.site) document.querySelectorAll(`a[data-site="${c.id}"]`).forEach(a => { a.href = c.site; });
   rendu();
   const tv = CATS.find(c => c.id === "tv");
   if (tv && tv.departs) fetch(tv.departs, { cache: "no-cache" }).then(r => r.json()).then(d => { DEPARTS = d.departs || []; rendu(); }).catch(() => {});
